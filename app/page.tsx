@@ -170,26 +170,31 @@ export default function Home() {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(form));
 
     try {
-      const { data, error } = await supabase.from("audits").insert({
-        team_size: toNumber(form.teamSize),
-        use_case: form.primaryUseCase,
-        tools: normalizeForm(form).tools,
-        recommendations: auditResult.recommendations,
-        monthly_spend: auditResult.totalMonthlySpend,
-        annual_spend: auditResult.estimatedAnnualSpend,
-        potential_savings: auditResult.totalPotentialSavings,
-      });
+      const { data, error } = await supabase
+        .from("audits")
+        .insert({
+          team_size: toNumber(form.teamSize),
+          use_case: form.primaryUseCase,
+          tools: normalizeForm(form).tools,
+          recommendations: auditResult.recommendations,
+          monthly_spend: auditResult.totalMonthlySpend,
+          annual_spend: auditResult.estimatedAnnualSpend,
+          potential_savings: auditResult.totalPotentialSavings,
+        })
+        .select("id")
+        .single();
 
       if (error) {
         console.error("Failed to insert audit:", error);
+        router.push("/results");
       } else {
         console.log("Audit inserted successfully:", data);
+        router.push(`/audit/${data.id}`);
       }
     } catch (error) {
       console.error("Unexpected audit insert error:", error);
+      router.push("/results");
     }
-
-    router.push("/results");
   };
 
   if (!isReady) {
