@@ -1,6 +1,7 @@
 "use client";
 
 import { runAudit, type AuditInput, type AuditToolEntry, type SupportedTool } from "@/lib/audit";
+import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, Plus, ReceiptText, Trash2, Users } from "lucide-react";
@@ -39,11 +40,19 @@ const toolOptions: SupportedTool[] = [
   "GitHub Copilot",
 ];
 
+const planOptions: Record<SupportedTool, string[]> = {
+  ChatGPT: ["Plus", "Team", "Enterprise"],
+  Claude: ["Pro", "Team", "Enterprise"],
+  Cursor: ["Pro", "Business"],
+  Gemini: ["Advanced", "Business"],
+  "GitHub Copilot": ["Individual", "Business"],
+};
+
 function createTool(id: number): Tool {
   return {
     id,
     tool: "ChatGPT",
-    plan: "Team",
+    plan: planOptions.ChatGPT[0],
     monthlySpend: "420",
     seats: "12",
   };
@@ -139,6 +148,16 @@ export default function Home() {
           return tool;
         }
 
+        if (field === "tool") {
+          const nextTool = value as SupportedTool;
+
+          return {
+            ...tool,
+            tool: nextTool,
+            plan: planOptions[nextTool][0],
+          };
+        }
+
         return {
           ...tool,
           [field]: value,
@@ -147,8 +166,29 @@ export default function Home() {
     }));
   };
 
-  const handleGenerateReport = () => {
+  const handleGenerateReport = async () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(form));
+
+    try {
+      const { data, error } = await supabase.from("audits").insert({
+        team_size: toNumber(form.teamSize),
+        use_case: form.primaryUseCase,
+        tools: normalizeForm(form).tools,
+        recommendations: auditResult.recommendations,
+        monthly_spend: auditResult.totalMonthlySpend,
+        annual_spend: auditResult.estimatedAnnualSpend,
+        potential_savings: auditResult.totalPotentialSavings,
+      });
+
+      if (error) {
+        console.error("Failed to insert audit:", error);
+      } else {
+        console.log("Audit inserted successfully:", data);
+      }
+    } catch (error) {
+      console.error("Unexpected audit insert error:", error);
+    }
+
     router.push("/results");
   };
 
@@ -315,13 +355,17 @@ export default function Home() {
 
                     <label className="space-y-2">
                       <span className="text-sm font-medium text-slate-700">Plan</span>
-                      <input
-                        type="text"
+                      <select
                         value={tool.plan}
                         onChange={(event) => updateTool(tool.id, "plan", event.target.value)}
                         className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-400"
-                        placeholder="e.g. Team, Enterprise, Pro"
-                      />
+                      >
+                        {planOptions[tool.tool].map((plan) => (
+                          <option key={plan} value={plan}>
+                            {plan}
+                          </option>
+                        ))}
+                      </select>
                     </label>
 
                     <div className="grid gap-4 sm:grid-cols-2">
