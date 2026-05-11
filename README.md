@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AuditWise
+
+AuditWise is a lightweight SaaS MVP for auditing AI software spend across startup teams. Users can enter their current AI tools, plans, seat counts, and monthly spend, then generate a structured audit report with recommendations and estimated savings.
+
+## Author
+
+- Shravya Palegarthuli
+- `shravya-9723`
+
+## Core Features
+
+- AI tool audit form for ChatGPT, Claude, Cursor, Gemini, and GitHub Copilot
+- Dynamic spend calculations
+- Rule-based recommendation engine
+- Supabase persistence to the `audits` table
+- Shareable report URLs at `/audit/[id]`
+- AI audit summary with a template fallback when no OpenAI key is available
+
+## Tech Stack
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- Supabase
+
+## Project Structure
+
+- `app/page.tsx`: main audit form
+- `app/results/page.tsx`: local results page
+- `app/audit/[id]/page.tsx`: shareable saved audit report
+- `app/api/audit-summary/route.ts`: summary generation endpoint
+- `lib/audit.ts`: audit engine and recommendation rules
+- `lib/audit-report.ts`: saved audit types and fallback summary helper
+- `lib/supabase.ts`: Supabase client
 
 ## Getting Started
 
-First, run the development server:
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Add environment variables in `.env`:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+OPENAI_API_KEY=optional_for_ai_summary
+```
+
+3. Start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```txt
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Notes
 
-## Learn More
+- The audit engine is intentionally rule-based for readability and predictable behavior.
+- The app does not include authentication or team dashboards in this MVP.
+- If Supabase insert succeeds, users are redirected to a shareable report URL.
 
-To learn more about Next.js, take a look at the following resources:
+## Verification
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run lint`
+- `npm run build`
