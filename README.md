@@ -1,6 +1,11 @@
 # AuditWise
 
 AuditWise is a lightweight SaaS MVP for auditing AI software spend across startup teams. Users can enter their current AI tools, plans, seat counts, and monthly spend, then generate a structured audit report with recommendations and estimated savings.
+---
+## Live Demo
+
+🔗 https://auditwise-k1lftv4wa-shravyas-projects-2786a280.vercel.app/
+---
 
 ## Author
 
